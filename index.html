@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover"/>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#E60028">
-    <title>ROCKWOOL - Varm ende checklister v2.5</title>
+    <title>ROCKWOOL - Varm ende checklister v2.6</title>
     <style>
         :root {
             --rock-red: #E60028;
@@ -120,7 +120,7 @@
                 <option>Nedfyring Aquila</option>
             </select>
             <label style="display:block; text-align: left; font-weight: 700;">Arbejdsnummer (5 cifre)</label>
-            <input type="text" id="workNr" placeholder="F.eks. 12345" maxlength="5">
+            <input type="tel" pattern="[0-9]*" id="workNr" placeholder="F.eks. 12345" maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
             <button class="btn-red" onclick="startApp()">Begynd nu →</button>
         </div>
     </section>
@@ -150,16 +150,38 @@
     </section>
 </main>
 
-<footer>App lavet af Lasse Gamborg - V2.5</footer>
+<footer>App lavet af Lasse Gamborg - V2.6</footer>
 
 <div id="customModal" class="modal"><div class="modal-content" id="modal-body"></div></div>
 
-<script>
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=2.5').catch(err => console.log("SW fejl:", err));
-    }
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const RECIPIENT = "lasse.gamborg@rockwool.com";
+    // Samme Firebase-projekt som Logbog-appen
+    const firebaseConfig = {
+      apiKey: "AIzaSyDBwdvNeqXGTBKSnrejyxv1rWwPLtcgXuw",
+      authDomain: "logbog---lasse-gamborg.firebaseapp.com",
+      projectId: "logbog---lasse-gamborg",
+      storageBucket: "logbog---lasse-gamborg.firebasestorage.app",
+      messagingSenderId: "501888216233",
+      appId: "1:501888216233:web:980b74fb985a96e6370db8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Modtagere til automatisk afsendelse via mail_queue
+    const FIXED_MAILS = [
+        "lasse.gamborg@rockwool.com"
+        // Tilføj evt. flere her med komma, f.eks.:
+        // "hahnh@rockwool.com",
+        // "thomas.mikkelsen@rockwool.com"
+    ];
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js?v=2.6').catch(err => console.log("SW fejl:", err));
+    }
 
     const checklists = {
         "Aquila opstart - Spinder passer": [
@@ -357,51 +379,106 @@
     const modalBody = document.getElementById('modal-body');
 
     function vib(ms = 40) { if("vibrate" in navigator) navigator.vibrate(ms); }
-    function closeModal() { modal.style.display = 'none'; }
-    function toggleMenu() { vib(); const m = document.getElementById('menuContent'); m.style.display = (m.style.display === 'block') ? 'none' : 'block'; }
+    window.closeModal = () => { modal.style.display = 'none'; };
+    window.toggleMenu = () => { vib(); const m = document.getElementById('menuContent'); m.style.display = (m.style.display === 'block') ? 'none' : 'block'; };
     
     function showGenericModal(title, text, callback) { 
         modalBody.innerHTML = `<h2 style="color:var(--rock-red); margin-top:0;">${title}</h2><p>${text}</p><button class="btn-red" id="modalOk">OK</button>`; 
         modal.style.display = 'block';
-        document.getElementById('modalOk').onclick = () => { vib(); closeModal(); if(callback) callback(); };
+        document.getElementById('modalOk').onclick = () => { vib(); window.closeModal(); if(callback) callback(); };
     }
 
-    function sendFinalReport() {
+    window.sendFinalReport = async () => {
         vib(100);
+        const sendBtn = document.getElementById('sendBtn');
+        sendBtn.disabled = true;
+        sendBtn.innerText = "SENDER...";
+
         const workNr = document.getElementById('workNr').value;
         const notes = document.getElementById('notes').value;
-        const dateStr = new Date().toLocaleDateString() + " kl. " + new Date().toLocaleTimeString();
+        const now = new Date();
+        const todayStr = now.toISOString().split('T')[0];
+        const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
+        const dateStr = `${now.toLocaleDateString('da-DK')} kl. ${timeStr}`;
 
+        // 1. Byg tekst-rapporten (til arkiv og evt. direkte tekst-mail)
         let mailBody = `CHECKLISTE RAPPORT\n------------------\n`;
         mailBody += `Type: ${state.current}\n`;
         mailBody += `Arbejdsnummer: ${workNr}\n`;
         mailBody += `Dato: ${dateStr}\n\n`;
         mailBody += `RESULTATER:\n`;
 
+        // 2. Byg også et 'logs'-array i samme format som Logbog-appen, så din Firebase mail-funktion forstår det
+        const formattedLogsForQueue = [];
+        let currentSection = "Generelt";
+
         state.items.forEach((text, i) => {
             if(text.endsWith(':')) {
+                currentSection = text.replace(':', '');
                 mailBody += `\n[ ${text.toUpperCase()} ]\n`;
             } else {
                 const isChecked = state.checked.includes(i);
                 const dev = state.devs[i] ? ` !! AFVIGELSE: ${state.devs[i]}` : '';
                 mailBody += `${isChecked ? '[X]' : '[ ]'} ${text}${dev}\n`;
+
+                formattedLogsForQueue.push({
+                    date: todayStr,
+                    time: timeStr,
+                    workNr: workNr,
+                    headline: `[${currentSection}] ${isChecked ? '✓' : '✗'} ${text}`,
+                    body: state.devs[i] ? `⚠️ AFVIGELSE: ${state.devs[i]}` : 'Udført uden anmærkninger'
+                });
             }
         });
 
-        if(notes) mailBody += `\nBEMÆRKNINGER:\n${notes}\n`;
-        mailBody += `\n------------------\nGenereret via Aquila App`;
+        if(notes) {
+            mailBody += `\nBEMÆRKNINGER:\n${notes}\n`;
+            formattedLogsForQueue.push({
+                date: todayStr,
+                time: timeStr,
+                workNr: workNr,
+                headline: "BEMÆRKNINGER TIL TJEKLISTE",
+                body: notes
+            });
+        }
+        mailBody += `\n------------------\nGenereret via Aquila Checkliste App`;
 
         const subject = `Checkliste: ${state.current} (Nr. ${workNr})`;
-        const mailtoUrl = `mailto:${RECIPIENT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`;
 
-        window.location.href = mailtoUrl;
-        
-        setTimeout(() => {
-            showGenericModal('Færdig', 'Appen nulstilles nu.', () => location.reload());
-        }, 1500);
-    }
+        showGenericModal('Sender...', 'Gemmer i Firebase og afsender mail automatisk...');
 
-    function startApp() {
+        try {
+            // 1. Læg i Firebase mail_queue (udløser automatisk mail-afsendelse)
+            await addDoc(collection(db, "mail_queue"), {
+                to: FIXED_MAILS,
+                subject: subject,
+                text: mailBody,
+                logs: formattedLogsForQueue,
+                sent: false
+            });
+
+            // 2. Gem også en kopi i databasen under 'checklists_history'
+            await addDoc(collection(db, "checklists_history"), {
+                checklistName: state.current,
+                workNr: workNr,
+                date: todayStr,
+                time: timeStr,
+                notes: notes,
+                deviations: state.devs,
+                reportText: mailBody,
+                sentAt: serverTimestamp()
+            });
+
+            showGenericModal('Sendt!', 'Checklisten er gemt i Firebase, og mailen er sendt automatisk.', () => location.reload());
+        } catch (error) {
+            console.error("Firebase fejl:", error);
+            sendBtn.disabled = false;
+            sendBtn.innerText = "Afslut og send";
+            showGenericModal('Fejl ved afsendelse', 'Kunne ikke oprette forbindelse til databasen. Tjek internetforbindelsen og prøv igen.<br><br><small>' + error.message + '</small>');
+        }
+    };
+
+    window.startApp = () => {
         vib();
         const nr = document.getElementById('workNr').value;
         if(nr.length !== 5) return showGenericModal('Ugyldigt Nummer', 'Arbejdsnummeret skal være præcis 5 cifre.');
@@ -410,9 +487,9 @@
         document.getElementById('page-home').style.display = 'none';
         document.getElementById('page-list').style.display = 'block';
         render();
-    }
+    };
 
-    function toggleDevMode() { vib(); state.devMode = !state.devMode; document.getElementById('btnDev').classList.toggle('active', state.devMode); }
+    window.toggleDevMode = () => { vib(); state.devMode = !state.devMode; document.getElementById('btnDev').classList.toggle('active', state.devMode); };
 
     function handleItemClick(i) {
         if(state.items[i].endsWith(':')) return;
@@ -429,7 +506,7 @@
         }
     }
 
-    function saveDev() {
+    window.saveDev = () => {
         vib();
         const val = document.getElementById('devInput').value;
         if(val) { 
@@ -438,8 +515,8 @@
         }
         state.devMode = false;
         document.getElementById('btnDev').classList.remove('active');
-        closeModal(); render();
-    }
+        window.closeModal(); render();
+    };
 
     function render() {
         const activeBox = document.getElementById('activeItems'), doneBox = document.getElementById('doneItems');
