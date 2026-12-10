@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="da">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover"/>
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#E60028">
-    <title>ROCKWOOL - Varm ende checklister v2.6</title>
-    <style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0,viewport-fit=cover"/>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#E60028">
+<title>ROCKWOOL - Varm ende checklister v2.5</title>
+<style>
         :root {
             --rock-red: #E60028;
             --bg-page: #f2f4f6;
@@ -19,7 +19,7 @@
             --radius: 12px;
             --btn-radius: 50px;
         }
-
+ 
         body.dark-mode {
             --bg-page: #0f111a;
             --bg-card: #1a1c26;
@@ -29,160 +29,149 @@
             --input-bg: #1a1c26;
             --bar-bg: #334155;
         }
-
+ 
         body { 
             margin: 0; padding: 0; font-family: "Segoe UI", sans-serif; 
             background-color: var(--bg-page); color: var(--text-main);
             display: flex; flex-direction: column; min-height: 100vh;
         }
-
+ 
         header { 
             background: var(--rock-red); padding: 0 20px; 
             display: flex; justify-content: space-between; align-items: center;
             height: 60px; color: white; flex-shrink: 0;
         }
-
+ 
         .header-logo { font-weight: 900; font-size: 18px; letter-spacing: 1px; }
-        
         .btn-menu { 
             background: rgba(255,255,255,0.2); border: 1px solid white; 
             color: white; padding: 6px 16px; border-radius: var(--btn-radius);
             cursor: pointer; font-weight: 700;
         }
-
+ 
         .app-container { max-width: 650px; margin: 20px auto; width: 95%; flex: 1; }
-
+ 
         .status-card {
             background: var(--bg-card); padding: 20px;
             border-radius: var(--radius); margin-bottom: 20px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
-
+ 
         .status-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
         .status-text { font-weight: 900; color: var(--rock-red); font-size: 16px; }
-
+ 
         .btn-dev-small {
             background: none; border: 2px solid var(--rock-red); color: var(--rock-red);
             padding: 6px 15px; font-size: 12px; font-weight: 800;
             border-radius: var(--btn-radius); cursor: pointer;
         }
         .btn-dev-small.active { background: var(--rock-red); color: white; }
-
+ 
         .progress-bar { width: 100%; height: 12px; background: var(--bar-bg); border-radius: 10px; overflow: hidden; }
         .progress-fill { width: 0%; height: 100%; background: var(--rock-red); transition: width 0.4s ease; }
-
+ 
         .list-card { background: var(--bg-card); border-radius: var(--radius); overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         .item { display: flex; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border); background: var(--bg-card); cursor: pointer; }
         .item.heading { background: var(--bg-page); color: var(--rock-red); font-weight: 900; font-size: 13px; cursor: default; }
         .check-box { width: 26px; height: 26px; border: 2px solid var(--border); margin-right: 18px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .item.done .check-box { background: #3182ce; border-color: #3182ce; color: white; }
-
+ 
         .modal { display:none; position:fixed; z-index:9999; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.85); backdrop-filter: blur(4px); }
         .modal-content { 
             background: var(--bg-card); color: var(--text-main);
             margin: 15% auto; padding: 30px; width: 85%; max-width: 400px; 
             border-radius: var(--radius); border-top: 6px solid var(--rock-red); text-align: center;
         }
-
+ 
         .btn-red { background: var(--rock-red); color: white; border: none; padding: 16px; width: 100%; border-radius: var(--btn-radius); font-weight: 800; cursor: pointer; font-size: 16px; }
         .btn-red:disabled { background: #555; cursor: not-allowed; opacity: 0.5; }
         .btn-secondary { width:100%; background:none; border:none; margin-top:20px; color:var(--text-muted); font-weight:800; cursor:pointer; text-transform: uppercase; }
-
+ 
         input, select, textarea { width: 100%; padding: 14px; margin: 10px 0 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-size: 16px; box-sizing: border-box; }
-
+ 
         #menuContent { display:none; position:absolute; top:65px; left:20px; background:var(--bg-card); border:1px solid var(--border); border-radius:12px; z-index:2000; min-width: 220px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
         .menu-item { width:100%; padding:15px 20px; border:none; background:none; text-align:left; color:var(--text-main); font-weight:700; cursor:pointer; border-bottom:1px solid var(--border); display: flex; align-items: center; gap: 10px; }
-        
         footer { text-align: center; padding: 20px; color: var(--text-muted); font-size: 12px; font-weight: 600; }
-    </style>
+</style>
 </head>
 <body class="dark-mode">
-
+ 
 <header>
-    <button onclick="toggleMenu()" class="btn-menu">MENU ▾</button>
-    <div class="header-logo">ROCKWOOL</div>
+<button onclick="toggleMenu()" class="btn-menu">MENU ▾</button>
+<div class="header-logo">ROCKWOOL</div>
 </header>
-
+ 
 <div id="menuContent">
-    <button onclick="location.reload()" class="menu-item">🏠 Forside</button>
-    <button onclick="document.body.classList.toggle('dark-mode'); toggleMenu();" class="menu-item">🌓 Skift Tema</button>
+<button onclick="location.reload()" class="menu-item">🏠 Forside</button>
+<button onclick="document.body.classList.toggle('dark-mode'); toggleMenu();" class="menu-item">🌓 Skift Tema</button>
 </div>
-
+ 
 <main class="app-container">
-    <section id="page-home">
-        <div class="status-card" style="text-align: center;">
-            <h1 style="margin-top:0; font-size:24px; font-weight:900; text-transform:uppercase; border-bottom:4px solid var(--rock-red); display:inline-block; padding-bottom: 5px;">Checklister</h1>
-            <label style="display:block; margin-top:30px; text-align: left; font-weight: 700;">Vælg Tjekliste</label>
-            <select id="selList">
-                <option>Aquila opstart - Spinder passer</option>
-                <option>Opstartsliste Kældermand Aquila L5</option>
-                <option>Kældermand rundgang</option>
-                <option>Nedfyring Aquila</option>
-            </select>
-            <label style="display:block; text-align: left; font-weight: 700;">Arbejdsnummer (5 cifre)</label>
-            <input type="tel" pattern="[0-9]*" id="workNr" placeholder="F.eks. 12345" maxlength="5" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-            <button class="btn-red" onclick="startApp()">Begynd nu →</button>
-        </div>
-    </section>
-
+<section id="page-home">
+<div class="status-card" style="text-align: center;">
+<h1 style="margin-top:0; font-size:24px; font-weight:900; text-transform:uppercase; border-bottom:4px solid var(--rock-red); display:inline-block; padding-bottom: 5px;">Checklister</h1>
+<label style="display:block; margin-top:30px; text-align: left; font-weight: 700;">Vælg Tjekliste</label>
+<select id="selList">
+<option>Aquila opstart - Spinder passer</option>
+<option>Opstartsliste Kældermand Aquila L5</option>
+<option>Kældermand rundgang</option>
+<option>Nedfyring Aquila</option>
+</select>
+<label style="display:block; text-align: left; font-weight: 700;">Arbejdsnummer (5 cifre)</label>
+<input type="text" id="workNr" placeholder="F.eks. 12345" maxlength="5">
+<button class="btn-red" onclick="startApp()">Begynd nu →</button>
+</div>
+</section>
+ 
     <section id="page-list" style="display:none;">
-        <div class="status-card">
-            <div class="status-row">
-                <div id="status-text" class="status-text">0 / 0 UDFØRT</div>
-                <button id="btnDev" class="btn-dev-small" onclick="toggleDevMode()">⚠️ MELD AFVIGELSE</button>
-            </div>
-            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
-        </div>
-
+<div class="status-card">
+<div class="status-row">
+<div id="status-text" class="status-text">0 / 0 UDFØRT</div>
+<button id="btnDev" class="btn-dev-small" onclick="toggleDevMode()">⚠️ MELD AFVIGELSE</button>
+</div>
+<div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+</div>
+ 
         <div class="list-card">
-            <div id="activeItems"></div>
-            <details>
-                <summary id="doneLabel" style="padding:15px; font-weight:800; cursor:pointer; color:var(--text-muted); font-size: 12px; text-transform: uppercase;">Udførte punkter (0)</summary>
-                <div id="doneItems"></div>
-            </details>
-        </div>
-
+<div id="activeItems"></div>
+<details>
+<summary id="doneLabel" style="padding:15px; font-weight:800; cursor:pointer; color:var(--text-muted); font-size: 12px; text-transform: uppercase;">Udførte punkter (0)</summary>
+<div id="doneItems"></div>
+</details>
+</div>
+ 
         <div style="margin-top:30px;">
-            <label style="font-weight:800; font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Bemærkninger</label>
-            <textarea id="notes" rows="4" placeholder="Tilføj eventuelle kommentarer..."></textarea>
-            <button id="sendBtn" class="btn-red" onclick="sendFinalReport()" disabled>Afslut og send</button>
-        </div>
-    </section>
+<label style="font-weight:800; font-size: 13px; color: var(--text-muted); text-transform: uppercase;">Bemærkninger</label>
+<textarea id="notes" rows="4" placeholder="Tilføj eventuelle kommentarer..."></textarea>
+<button id="sendBtn" class="btn-red" onclick="sendFinalReport()" disabled>Afslut og send</button>
+</div>
+</section>
 </main>
-
-<footer>App lavet af Lasse Gamborg - V2.6</footer>
-
+ 
+<footer>App lavet af Lasse Gamborg - V2.5</footer>
+ 
 <div id="customModal" class="modal"><div class="modal-content" id="modal-body"></div></div>
-
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    // Samme Firebase-projekt som Logbog-appen
-    const firebaseConfig = {
-      apiKey: "AIzaSyDBwdvNeqXGTBKSnrejyxv1rWwPLtcgXuw",
-      authDomain: "logbog---lasse-gamborg.firebaseapp.com",
-      projectId: "logbog---lasse-gamborg",
-      storageBucket: "logbog---lasse-gamborg.firebasestorage.app",
-      messagingSenderId: "501888216233",
-      appId: "1:501888216233:web:980b74fb985a96e6370db8"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // Modtagere til automatisk afsendelse via mail_queue
-    const FIXED_MAILS = [
-        "lasse.gamborg@rockwool.com"
-        // Tilføj evt. flere her med komma, f.eks.:
-        // "hahnh@rockwool.com",
-        // "thomas.mikkelsen@rockwool.com"
-    ];
-
+ 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js?v=2.6').catch(err => console.log("SW fejl:", err));
+        navigator.serviceWorker.register('sw.js?v=2.5').catch(err => console.log("SW fejl:", err));
     }
-
+ 
+    const firebaseConfig = {
+        apiKey: "AIzaSyBUQT19x87Bv8B28RcsmYt5EAnthwbkg4o",
+        authDomain: "tjeklister-varm-ende---lg.firebaseapp.com",
+        projectId: "tjeklister-varm-ende---lg",
+        storageBucket: "tjeklister-varm-ende---lg.firebasestorage.app",
+        messagingSenderId: "632323994475",
+        appId: "1:632323994475:web:a00e0cd15112d03374522e"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const COLLECTION = "checklist_reports";
+    let reportRef = null;
+ 
     const checklists = {
         "Aquila opstart - Spinder passer": [
             "Indledende:", 
@@ -373,112 +362,89 @@
             "Drej Energen-nøgle til AUTO ved Kontrolrum 6"
         ]
     };
-
+ 
     let state = { current: "", items: [], checked: [], devs: {}, devMode: false, activeIdx: null };
     const modal = document.getElementById('customModal');
     const modalBody = document.getElementById('modal-body');
-
+ 
     function vib(ms = 40) { if("vibrate" in navigator) navigator.vibrate(ms); }
-    window.closeModal = () => { modal.style.display = 'none'; };
-    window.toggleMenu = () => { vib(); const m = document.getElementById('menuContent'); m.style.display = (m.style.display === 'block') ? 'none' : 'block'; };
-    
+    function closeModal() { modal.style.display = 'none'; }
+    function toggleMenu() { vib(); const m = document.getElementById('menuContent'); m.style.display = (m.style.display === 'block') ? 'none' : 'block'; }
     function showGenericModal(title, text, callback) { 
         modalBody.innerHTML = `<h2 style="color:var(--rock-red); margin-top:0;">${title}</h2><p>${text}</p><button class="btn-red" id="modalOk">OK</button>`; 
         modal.style.display = 'block';
-        document.getElementById('modalOk').onclick = () => { vib(); window.closeModal(); if(callback) callback(); };
+        document.getElementById('modalOk').onclick = () => { vib(); closeModal(); if(callback) callback(); };
     }
-
-    window.sendFinalReport = async () => {
+ 
+    async function sendFinalReport() {
         vib(100);
         const sendBtn = document.getElementById('sendBtn');
+        if(sendBtn.disabled) return;
         sendBtn.disabled = true;
-        sendBtn.innerText = "SENDER...";
 
         const workNr = document.getElementById('workNr').value;
         const notes = document.getElementById('notes').value;
-        const now = new Date();
-        const todayStr = now.toISOString().split('T')[0];
-        const timeStr = now.getHours().toString().padStart(2, '0') + ":" + now.getMinutes().toString().padStart(2, '0');
-        const dateStr = `${now.toLocaleDateString('da-DK')} kl. ${timeStr}`;
-
-        // 1. Byg tekst-rapporten (til arkiv og evt. direkte tekst-mail)
+        const dateStr = new Date().toLocaleDateString() + " kl. " + new Date().toLocaleTimeString();
+ 
         let mailBody = `CHECKLISTE RAPPORT\n------------------\n`;
         mailBody += `Type: ${state.current}\n`;
         mailBody += `Arbejdsnummer: ${workNr}\n`;
         mailBody += `Dato: ${dateStr}\n\n`;
         mailBody += `RESULTATER:\n`;
-
-        // 2. Byg også et 'logs'-array i samme format som Logbog-appen, så din Firebase mail-funktion forstår det
-        const formattedLogsForQueue = [];
-        let currentSection = "Generelt";
-
+ 
         state.items.forEach((text, i) => {
             if(text.endsWith(':')) {
-                currentSection = text.replace(':', '');
                 mailBody += `\n[ ${text.toUpperCase()} ]\n`;
             } else {
                 const isChecked = state.checked.includes(i);
                 const dev = state.devs[i] ? ` !! AFVIGELSE: ${state.devs[i]}` : '';
                 mailBody += `${isChecked ? '[X]' : '[ ]'} ${text}${dev}\n`;
-
-                formattedLogsForQueue.push({
-                    date: todayStr,
-                    time: timeStr,
-                    workNr: workNr,
-                    headline: `[${currentSection}] ${isChecked ? '✓' : '✗'} ${text}`,
-                    body: state.devs[i] ? `⚠️ AFVIGELSE: ${state.devs[i]}` : 'Udført uden anmærkninger'
-                });
             }
         });
-
-        if(notes) {
-            mailBody += `\nBEMÆRKNINGER:\n${notes}\n`;
-            formattedLogsForQueue.push({
-                date: todayStr,
-                time: timeStr,
-                workNr: workNr,
-                headline: "BEMÆRKNINGER TIL TJEKLISTE",
-                body: notes
-            });
-        }
-        mailBody += `\n------------------\nGenereret via Aquila Checkliste App`;
-
+ 
+        if(notes) mailBody += `\nBEMÆRKNINGER:\n${notes}\n`;
+        mailBody += `\n------------------\nGenereret via Aquila App`;
+ 
         const subject = `Checkliste: ${state.current} (Nr. ${workNr})`;
 
-        showGenericModal('Sender...', 'Gemmer i Firebase og afsender mail automatisk...');
+        const report = {
+            type: state.current,
+            workNr: workNr,
+            dateStr: dateStr,
+            notes: notes,
+            items: state.items.map((text, i) => ({
+                text: text,
+                heading: text.endsWith(':'),
+                checked: state.checked.includes(i),
+                deviation: state.devs[i] || null
+            })),
+            subject: subject,
+            body: mailBody,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        // Samme dokument-id bruges ved nyt forsøg, så en rapport aldrig giver to e-mails
+        const isRetry = reportRef !== null;
+        if(!reportRef) reportRef = db.collection(COLLECTION).doc();
 
         try {
-            // 1. Læg i Firebase mail_queue (udløser automatisk mail-afsendelse)
-            await addDoc(collection(db, "mail_queue"), {
-                to: FIXED_MAILS,
-                subject: subject,
-                text: mailBody,
-                logs: formattedLogsForQueue,
-                sent: false
-            });
-
-            // 2. Gem også en kopi i databasen under 'checklists_history'
-            await addDoc(collection(db, "checklists_history"), {
-                checklistName: state.current,
-                workNr: workNr,
-                date: todayStr,
-                time: timeStr,
-                notes: notes,
-                deviations: state.devs,
-                reportText: mailBody,
-                sentAt: serverTimestamp()
-            });
-
-            showGenericModal('Sendt!', 'Checklisten er gemt i Firebase, og mailen er sendt automatisk.', () => location.reload());
-        } catch (error) {
-            console.error("Firebase fejl:", error);
-            sendBtn.disabled = false;
-            sendBtn.innerText = "Afslut og send";
-            showGenericModal('Fejl ved afsendelse', 'Kunne ikke oprette forbindelse til databasen. Tjek internetforbindelsen og prøv igen.<br><br><small>' + error.message + '</small>');
+            if(!navigator.onLine) throw new Error("offline");
+            await Promise.race([
+                reportRef.set(report),
+                new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 20000))
+            ]);
+        } catch(err) {
+            // Afvist ved nyt forsøg = første forsøg nåede frem alligevel
+            if(!(isRetry && err.code === 'permission-denied')) {
+                console.log("Firebase fejl:", err);
+                sendBtn.disabled = false;
+                return showGenericModal('Fejl', 'Checklisten kunne ikke sendes. Tjek internetforbindelsen og prøv igen.');
+            }
         }
-    };
-
-    window.startApp = () => {
+        showGenericModal('Færdig', 'Appen nulstilles nu.', () => location.reload());
+    }
+ 
+    function startApp() {
         vib();
         const nr = document.getElementById('workNr').value;
         if(nr.length !== 5) return showGenericModal('Ugyldigt Nummer', 'Arbejdsnummeret skal være præcis 5 cifre.');
@@ -487,10 +453,10 @@
         document.getElementById('page-home').style.display = 'none';
         document.getElementById('page-list').style.display = 'block';
         render();
-    };
-
-    window.toggleDevMode = () => { vib(); state.devMode = !state.devMode; document.getElementById('btnDev').classList.toggle('active', state.devMode); };
-
+    }
+ 
+    function toggleDevMode() { vib(); state.devMode = !state.devMode; document.getElementById('btnDev').classList.toggle('active', state.devMode); }
+ 
     function handleItemClick(i) {
         if(state.items[i].endsWith(':')) return;
         vib(30);
@@ -505,8 +471,8 @@
             render();
         }
     }
-
-    window.saveDev = () => {
+ 
+    function saveDev() {
         vib();
         const val = document.getElementById('devInput').value;
         if(val) { 
@@ -515,17 +481,15 @@
         }
         state.devMode = false;
         document.getElementById('btnDev').classList.remove('active');
-        window.closeModal(); render();
-    };
-
+        closeModal(); render();
+    }
+ 
     function render() {
         const activeBox = document.getElementById('activeItems'), doneBox = document.getElementById('doneItems');
         activeBox.innerHTML = ''; doneBox.innerHTML = '';
-        
         state.items.forEach((text, i) => {
             const isHeading = text.endsWith(':'), isChecked = state.checked.includes(i), dev = state.devs[i], div = document.createElement('div');
             div.className = isHeading ? 'item heading' : (isChecked ? 'item done' : 'item');
-            
             if(!isHeading) {
                 div.onclick = () => handleItemClick(i);
                 div.innerHTML = `<div class="check-box" style="${dev?'background:var(--rock-red);border-color:var(--rock-red);':''}">${dev?'!':(isChecked?'✓':'')}</div><div style="flex:1"><div>${text}</div>${dev?'<small style="color:red;font-weight:bold;">⚠️ '+dev+'</small>':''}</div>`;
