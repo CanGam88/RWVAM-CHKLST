@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Appen må kun oprette nye rapporter – ikke læse, rette eller slette
+    match /checklist_reports/{reportId} {
+      allow create: if request.resource.data.workNr is string
+                    && request.resource.data.workNr.size() == 5
+                    && request.resource.data.type is string
+                    && request.resource.data.body is string
+                    && request.resource.data.body.size() < 50000
+                    && request.resource.data.items is list;
+      allow read, update, delete: if false;
+    }
+  }
+}
