@@ -1,0 +1,37 @@
+name: Udrul Firebase (e-mail-funktion og regler)
+ 
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "functions/**"
+      - "firestore.rules"
+      - "firebase.json"
+      - ".github/workflows/firebase-deploy.yml"
+  workflow_dispatch:
+ 
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+ 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+ 
+      - name: Installer pakker
+        run: npm install
+        working-directory: functions
+ 
+      - name: Indsæt Gmail-adgangskode
+        run: printf 'SMTP_PASS="%s"\n' "$SMTP_PASS" > functions/.env
+        env:
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+ 
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+ 
+      - name: Udrul til Firebase
+        run: npx --yes firebase-tools@latest deploy --only functions,firestore:rules --project tjeklister-varm-ende---lg --non-interactive --force
